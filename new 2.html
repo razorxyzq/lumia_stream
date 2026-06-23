@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumia Camera Test</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            background-color: #222;
+            color: white;
+            padding: 20px;
+        }
+        video {
+            width: 90%;
+            max-width: 500px;
+            border: 2px solid #fff;
+            border-radius: 10px;
+            background-color: #000;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            margin-top: 20px;
+            background-color: #0078d7;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Camera Stream</h1>
+    <video id="videoFeed" autoplay playsinline></video>
+    <br>
+    <button id="startBtn">Enable Camera</button>
+    <p id="errorMessage" style="color: red;"></p>
+
+    <script type="text/javascript">
+        var video = document.getElementById('videoFeed');
+        var btn = document.getElementById('startBtn');
+        var errorMsg = document.getElementById('errorMessage');
+
+        btn.onclick = function() {
+            errorMsg.innerText = "";
+            
+            // Method 1: Modern API (navigator.mediaDevices.getUserMedia)
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(function(stream) {
+                        video.srcObject = stream;
+                        btn.style.display = "none";
+                    })
+                    .catch(function(err) {
+                        console.error("Modern API Error: ", err);
+                        // If modern fails, try legacy
+                        tryLegacy();
+                    });
+            } 
+            // Method 2: Legacy API (navigator.getUserMedia)
+            else if (navigator.getUserMedia) {
+                tryLegacy();
+            } 
+            else {
+                errorMsg.innerText = "Error: This browser does not support camera access.";
+            }
+        };
+
+        function tryLegacy() {
+            navigator.getUserMedia({ video: true }, 
+                function(stream) {
+                    // In some old browsers, the stream is attached directly
+                    video.srcObject = stream;
+                    if (!video.srcObject) {
+                        video.src = stream.videoURL; // Extra fallback for very old engines
+                    }
+                    btn.style.display = "none";
+                }, 
+                function(err) {
+                    errorMsg.innerText = "Access Denied or Hardware Error: " + err.message;
+                }
+            );
+        }
+    </script>
+
+</body>
+</html>

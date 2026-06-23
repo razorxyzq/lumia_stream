@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumia GPS Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: inline-block;
+        }
+        #status {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #555;
+        }
+        #coords {
+            margin-top: 10px;
+            font-size: 1.2em;
+            color: #0078d7;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            background-color: #0078d7;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>GPS Locator</h1>
+        <p>Click the button below to find your current coordinates.</p>
+        
+        <button id="locateBtn">Get My Location</button>
+
+        <div id="status">Status: Waiting for input...</div>
+        <div id="coords"></div>
+    </div>
+
+    <script type="text/javascript">
+        var status = document.getElementById('status');
+        var coordsDiv = document.getElementById('coords');
+        var btn = document.getElementById('locateBtn');
+
+        btn.onclick = function() {
+            status.innerText = "Status: Requesting permission...";
+            coordsDiv.innerText = "";
+
+            // Check if Geolocation is supported
+            if (navigator.geolocation) {
+                // Options for better accuracy
+                var options = {
+                    enableHighAccuracy: true, // Use GPS hardware if available
+                    timeout: 10000,           // Wait 10 seconds max
+                    maximumAge: 0            // Do not use cached location
+                };
+
+                navigator.geolocation.getCurrentPosition(showPosition, showError, options);
+            } else {
+                status.innerText = "Error: Geolocation is not supported by this browser.";
+            }
+        };
+
+        function showPosition(position) {
+            var lat = position.coords.latitude;
+            var lon = position.coords.longitude;
+            
+            status.innerText = "Status: Location found!";
+            coordsDiv.innerHTML = "Latitude: " + lat + "<br>Longitude: " + lon;
+            
+            // Optional: Create a Google Maps link
+            var mapLink = "<br><br><a href='https://www.google.com/maps?q=" + lat + "," + lon + "' target='_blank'>View on Google Maps</a>";
+            coordsDiv.innerHTML += mapLink;
+        }
+
+        function showError(error) {
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    status.innerText = "Error: User denied the request for location.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    status.innerText = "Error: Location information is unavailable (GPS might be off).";
+                    break;
+                case error.TIMEOUT:
+                    status.innerText = "Error: The request timed out.";
+                    break;
+                default:
+                    status.innerText = "Error: An unknown error occurred.";
+                    break;
+            }
+        }
+    </script>
+
+</body>
+</html>
